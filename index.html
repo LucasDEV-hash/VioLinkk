@@ -1,1 +1,218 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VioLink</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(110deg,
+    #83D7F8, #C1A9F5, #F5A9CE, #FFD0AB);
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 22px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 15px 40px #00000015;
+  animation: appear .5s ease;
+}
+h1 {
+  font-size: 42px;
+  background: linear-gradient(110deg,
+    #65BDE8, #A78BFA, #ED8DBD);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+input, button {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+input {
+  border: 1px solid #ddd;
+}
+button {
+  background: linear-gradient(110deg,
+    #83D7F8, #C1A9F5, #F5A9CE);
+  border: none;
+  color: #242038;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform .2s;
+}
+button:active {
+  transform: scale(.96);
+}
+button:disabled {
+  opacity: .5;
+}
+[hidden] {
+  display: none !important;
+}
+#message {
+  overflow-wrap: anywhere;
+}
+footer {
+  color: #888;
+  margin-top: 25px;
+  font-size: 12px;
+}
+@keyframes appear {
+  from {opacity: 0; transform: translateY(15px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h1>VioLink</h1>
+
+<div id="login">
+<h2>Bienvenue !</h2>
+<p>Connecte-toi ou crée ton compte.</p>
+
+<input id="email" type="email"
+placeholder="Adresse e-mail"
+autocomplete="email">
+
+<button id="send" onclick="sendCode()">
+Recevoir un code
+</button>
+
+<div id="verification" hidden>
+<input id="code" type="text"
+inputmode="numeric"
+autocomplete="one-time-code"
+placeholder="Code de vérification">
+
+<button id="verify" onclick="verifyCode()">
+Se connecter
+</button>
+</div>
+</div>
+
+<div id="home" hidden>
+<h2>Bienvenue sur VioLink !</h2>
+<p>Tu es connecté à ton véritable compte.</p>
+<button onclick="logout()">Se déconnecter</button>
+</div>
+
+<p id="message" role="status"></p>
+
+<footer>By Lucas</footer>
+</div>
+
+<script>
+const db = window.supabase.createClient(
+  "https://wnqycnpkxpeaumfygjml.supabase.co",
+  "sb_publishable_SY3T8byS16hhbnQtU6ogDA_n4GBF3or"
+);
+
+const el = id => document.getElementById(id);
+let requestedEmail = "";
+
+async function sendCode() {
+  const email = el("email").value.trim();
+
+  if (!email || !el("email").checkValidity()) {
+    el("message").textContent =
+      "Entre une adresse e-mail valide.";
+    return;
+  }
+
+  el("send").disabled = true;
+  el("message").textContent = "Envoi en cours...";
+
+  try {
+    const { error } = await db.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true }
+    });
+
+    if (error) throw error;
+
+    requestedEmail = email;
+    el("verification").hidden = false;
+    el("message").textContent =
+      "Vérifie ta boîte e-mail et tes spams.";
+  } catch (error) {
+    el("message").textContent = error.message;
+  } finally {
+    el("send").disabled = false;
+  }
+}
+
+async function verifyCode() {
+  const token = el("code").value.trim();
+
+  if (!requestedEmail || !token) {
+    el("message").textContent =
+      "Entre le code reçu par e-mail.";
+    return;
+  }
+
+  el("verify").disabled = true;
+
+  try {
+    const { error } = await db.auth.verifyOtp({
+      email: requestedEmail,
+      token,
+      type: "email"
+    });
+
+    if (error) throw error;
+
+    showHome(true);
+  } catch (error) {
+    el("message").textContent = error.message;
+  } finally {
+    el("verify").disabled = false;
+  }
+}
+
+function showHome(connected) {
+  el("login").hidden = connected;
+  el("home").hidden = !connected;
+  el("message").textContent = "";
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    el("message").textContent = error.message;
+    return;
+  }
+  requestedEmail = "";
+  el("code").value = "";
+  el("verification").hidden = true;
+  showHome(false);
+}
+
+db.auth.getSession().then(({ data }) => {
+  showHome(!!data.session);
+});
+</script>
+
+</body>
+  </html>
+  
