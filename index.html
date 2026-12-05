@@ -7,82 +7,280 @@
 <title>VioLink</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --gradient: linear-gradient(110deg,
+    #83D7F8, #C1A9F5, #F5A9CE, #FFD0AB);
+  --purple: #A78BFA;
+  --border: #eae8ef;
 }
+* { box-sizing: border-box; }
 body {
   margin: 0;
+  background: white;
+  color: #292536;
   font-family: Arial, sans-serif;
-  background: linear-gradient(110deg,
-    #83D7F8, #C1A9F5, #F5A9CE, #FFD0AB);
+}
+[hidden] { display: none !important; }
+button, input, textarea, select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  transition: transform .18s, background .2s;
+}
+button:active { transform: scale(.95); }
+button:disabled { opacity: .5; }
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+}
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+}
+.primary {
+  background: var(--gradient);
+  color: #292536;
+  font-weight: bold;
+}
+.full { width: 100%; }
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  background: var(--gradient);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#loginPage {
   min-height: 100dvh;
   display: grid;
   place-items: center;
+  background: var(--gradient);
   padding: 20px;
 }
-.card {
+.loginCard {
   background: white;
-  padding: 30px;
   border-radius: 22px;
+  padding: 28px;
   width: 100%;
   max-width: 400px;
   text-align: center;
   box-shadow: 0 15px 40px #00000015;
   animation: appear .5s ease;
 }
-h1 {
-  font-size: 42px;
-  background: linear-gradient(110deg,
-    #65BDE8, #A78BFA, #ED8DBD);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.loginCard input, .loginCard button {
+  margin: 7px 0;
 }
-input, button {
+.loginCard .logo { font-size: 44px; }
+header {
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iconButton {
+  background: transparent;
+  color: #393347;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  background: var(--gradient);
+  padding: 12px 8px;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: white;
+  background: transparent;
+  border: 1px solid white;
+  padding: 10px;
+}
+.tab span {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width .3s, opacity .3s;
+}
+.tab.active {
+  background: white;
+  color: #393347;
+}
+.tab.active span {
+  max-width: 100px;
+  opacity: 1;
+}
+.workspace {
+  display: flex;
+  height: calc(100dvh - 154px);
+}
+.sidebar {
+  width: 35%;
+  max-width: 280px;
+  border-right: 1px solid var(--border);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.sidebar h3 {
+  font-size: 15px;
+}
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.empty {
+  margin: auto;
+  text-align: center;
+  color: #888;
+  padding: 20px;
+  animation: appear .3s ease;
+}
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 5px;
+  border-radius: 10px;
+  background: white;
   width: 100%;
-  padding: 15px;
-  margin: 8px 0;
-  border-radius: 12px;
-  font-size: 16px;
-}
-input {
-  border: 1px solid #ddd;
-}
-button {
-  background: linear-gradient(110deg,
-    #83D7F8, #C1A9F5, #F5A9CE);
-  border: none;
-  color: #242038;
-  font-weight: bold;
-  cursor: pointer;
-  transition: transform .2s;
-}
-button:active {
-  transform: scale(.96);
-}
-button:disabled {
-  opacity: .5;
-}
-[hidden] {
-  display: none !important;
-}
-#message {
+  text-align: left;
   overflow-wrap: anywhere;
+  animation: appear .25s ease;
+}
+.contact:hover {
+  background: #f5f0ff;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gradient);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.addButton {
+  background: white;
+  border: 1px dashed var(--purple);
+  color: #6d4eb0;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.chatHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+.bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #f0eef5;
+  margin: 8px 0;
+  max-width: 85%;
+  width: fit-content;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  animation: appear .25s ease;
+}
+.bubble.mine {
+  margin-left: auto;
+  background: var(--gradient);
+}
+.compose {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  border-top: 1px solid var(--border);
+}
+.compose input { min-width: 0; }
+.page {
+  max-width: 520px;
+  margin: auto;
+  padding: 20px;
+  animation: appear .3s ease;
+}
+.page input, .page textarea,
+.page select, .page button.full {
+  margin: 8px 0;
+}
+.largeAvatar {
+  width: 100px;
+  height: 100px;
+  margin: 20px auto;
+}
+label {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
 }
 footer {
-  color: #888;
-  margin-top: 25px;
+  text-align: center;
   font-size: 12px;
+  color: #888;
+  padding: 6px;
+}
+.notice {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: #7956b5;
+}
+.danger {
+  background: #fff0f0;
+  color: #c33;
 }
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(15px);
+    transform: translateY(9px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 </style>
@@ -90,45 +288,252 @@ footer {
 
 <body>
 
-<div class="card">
-<h1>VioLink</h1>
+<section id="loginPage">
+  <div class="loginCard">
+    <div class="logo">VioLink</div>
+    <h2>Bienvenue !</h2>
+    <p>Connecte-toi ou crée ton compte.</p>
 
-<div id="login">
-<h2>Bienvenue !</h2>
-<p>Connecte-toi ou crée ton compte.</p>
+    <input id="email" type="email"
+      placeholder="Adresse e-mail"
+      autocomplete="email">
 
-<input id="email" type="email"
-placeholder="Adresse e-mail"
-autocomplete="email">
+    <button class="primary full" id="sendCodeBtn"
+      onclick="sendCode()">
+      Recevoir un code
+    </button>
 
-<button id="send" onclick="sendCode()">
-Recevoir un code
-</button>
+    <div id="verification" hidden>
+      <input id="code" inputmode="numeric"
+        autocomplete="one-time-code"
+        placeholder="Code de vérification">
 
-<div id="verification" hidden>
-<input id="code" type="text"
-inputmode="numeric"
-autocomplete="one-time-code"
-placeholder="Code de vérification">
+      <button class="primary full" id="verifyBtn"
+        onclick="verifyCode()">
+        Se connecter
+      </button>
+    </div>
 
-<button id="verify" onclick="verifyCode()">
-Se connecter
-</button>
+    <p id="loginNotice" class="notice"
+      role="status"></p>
+    <footer>By Lucas</footer>
+  </div>
+</section>
+
+<section id="app" hidden>
+
+<header>
+  <div class="logo">VioLink</div>
+  <div class="actions">
+    <button class="iconButton"
+      aria-label="Assistance"
+      onclick="openPage('helpPage')">
+      <i data-lucide="circle-help"></i>
+    </button>
+
+    <button class="iconButton"
+      aria-label="Mon profil"
+      onclick="openProfile()">
+      <i data-lucide="circle-user-round"></i>
+    </button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab active"
+    onclick="changeTab('direct',this)">
+    <i data-lucide="message-circle"></i>
+    <span>Messages</span>
+  </button>
+
+  <button class="tab"
+    onclick="changeTab('groups',this)">
+    <i data-lucide="users"></i>
+    <span>Groupes</span>
+  </button>
+
+  <button class="tab"
+    onclick="changeTab('calls',this)">
+    <i data-lucide="phone"></i>
+    <span>Appels</span>
+  </button>
+
+  <button class="tab"
+    onclick="changeTab('videos',this)">
+    <i data-lucide="video"></i>
+    <span>Vidéos</span>
+  </button>
+</nav>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <h3 id="sidebarTitle">Mes amis</h3>
+    <div id="contacts"></div>
+    <button id="addButton" class="addButton"
+      onclick="addAction()">
+      + Ajouter un ami
+    </button>
+    <p id="sideNotice" class="notice"></p>
+  </aside>
+
+  <main class="content">
+    <div id="empty" class="empty">
+      Sélectionne une conversation.
+    </div>
+
+    <div id="chatHeader" class="chatHeader" hidden>
+      <div class="avatar">
+        <i data-lucide="message-circle"></i>
+      </div>
+      <strong id="chatName"></strong>
+    </div>
+
+    <div id="messages" hidden></div>
+
+    <form id="compose" class="compose"
+      onsubmit="sendMessage(event)" hidden>
+      <input id="messageInput"
+        maxlength="4000"
+        placeholder="Écris un message...">
+      <button class="primary"
+        aria-label="Envoyer">
+        <i data-lucide="send"></i>
+      </button>
+    </form>
+
+    <p id="chatNotice" class="notice"></p>
+  </main>
 </div>
-</div>
 
-<div id="home" hidden>
-<h2>Bienvenue sur VioLink !</h2>
-<p>Tu es connecté à ton véritable compte.</p>
-<button onclick="logout()">
-Se déconnecter
-</button>
-</div>
+<footer>Test</footer>
+</section>
 
-<p id="message" role="status"></p>
+<section id="profilePage" class="page" hidden>
+  <button class="iconButton" onclick="back()">
+    <i data-lucide="arrow-left"></i>
+  </button>
 
-<footer>By Lucas</footer>
-</div>
+  <h2>Mon profil</h2>
+
+  <div class="avatar largeAvatar" id="profileAvatar">
+    <i data-lucide="user-round"></i>
+  </div>
+
+  <label>Photo de profil</label>
+  <input id="photoFile" type="file"
+    accept="image/jpeg,image/png,image/webp">
+
+  <label>Pseudo</label>
+  <input id="username" maxlength="40"
+    placeholder="Ton pseudo">
+
+  <label>Biographie</label>
+  <textarea id="bio" maxlength="500"
+    placeholder="Parle un peu de toi..."></textarea>
+
+  <label>Statut</label>
+  <select id="status">
+    <option>En ligne</option>
+    <option>Absent</option>
+    <option>Ne pas déranger</option>
+    <option>Invisible</option>
+  </select>
+
+  <button class="primary full"
+    onclick="saveProfile(this)">
+    Enregistrer mon profil
+  </button>
+
+  <p id="profileNotice" class="notice"></p>
+
+  <button class="danger full" onclick="logout()">
+    Se déconnecter
+  </button>
+
+  <footer>By Lucas</footer>
+</section>
+
+<section id="friendsPage" class="page" hidden>
+  <button class="iconButton" onclick="back()">
+    <i data-lucide="arrow-left"></i>
+  </button>
+
+  <h2>Ajouter un ami</h2>
+
+  <input id="friendSearch"
+    placeholder="Rechercher un pseudo"
+    maxlength="40">
+
+  <button class="primary full"
+    onclick="searchFriends()">
+    Rechercher
+  </button>
+
+  <p id="friendNotice" class="notice"></p>
+  <div id="friendResults"></div>
+
+  <h3>Demandes d'amis</h3>
+  <div id="friendRequests"></div>
+</section>
+
+<section id="groupPage" class="page" hidden>
+  <button class="iconButton" onclick="back()">
+    <i data-lucide="arrow-left"></i>
+  </button>
+
+  <h2>Créer un groupe</h2>
+
+  <div class="avatar largeAvatar">
+    <i data-lucide="users"></i>
+  </div>
+
+  <label>Nom du groupe</label>
+  <input id="groupName" maxlength="80"
+    placeholder="Nom du groupe">
+
+  <button class="full"
+    onclick="generateGroupName()">
+    Générer un nom
+  </button>
+
+  <label>Description</label>
+  <textarea id="groupDescription"
+    maxlength="500"
+    placeholder="Description du groupe"></textarea>
+
+  <button class="primary full"
+    onclick="createGroup(this)">
+    Créer le groupe
+  </button>
+
+  <p id="groupNotice" class="notice"></p>
+</section>
+
+<section id="helpPage" class="page" hidden>
+  <button class="iconButton" onclick="back()">
+    <i data-lucide="arrow-left"></i>
+  </button>
+
+  <h2>Aide et assistance</h2>
+  <p>🟢 En ligne</p>
+  <p>🟡 Absent</p>
+  <p>🔴 Ne pas déranger</p>
+  <p>⚫ Invisible</p>
+
+  <h3>Contacter l'assistance</h3>
+
+  <input id="subject" placeholder="Sujet">
+
+  <textarea id="problem" rows="5"
+    placeholder="Décris ton problème"></textarea>
+
+  <button class="primary full"
+    onclick="sendSupport()">
+    Envoyer par e-mail
+  </button>
+
+  <footer>By Lucas</footer>
+</section>
 
 <script>
 const db = window.supabase.createClient(
@@ -137,19 +542,52 @@ const db = window.supabase.createClient(
 );
 
 const el = id => document.getElementById(id);
+
+let user = null;
 let requestedEmail = "";
+let profile = null;
+let currentTab = "direct";
+let currentChat = null;
+let channel = null;
+let chatVersion = 0;
+
+function icons() {
+  if (window.lucide) lucide.createIcons();
+}
+
+function notice(id, message) {
+  el(id).textContent = message;
+}
+
+function hidePages() {
+  ["loginPage","app","profilePage","friendsPage",
+   "groupPage","helpPage"].forEach(id => {
+    el(id).hidden = true;
+  });
+}
+
+function openPage(id) {
+  hidePages();
+  el(id).hidden = false;
+  icons();
+}
+
+function back() {
+  if (!user) return openPage("loginPage");
+  openPage("app");
+  loadSidebar();
+}
 
 async function sendCode() {
   const email = el("email").value.trim();
 
   if (!email || !el("email").checkValidity()) {
-    el("message").textContent =
-      "Entre une adresse e-mail valide.";
-    return;
+    return notice("loginNotice",
+      "Entre une adresse e-mail valide.");
   }
 
-  el("send").disabled = true;
-  el("message").textContent = "Envoi en cours...";
+  el("sendCodeBtn").disabled = true;
+  notice("loginNotice","Envoi en cours...");
 
   try {
     const { error } = await db.auth.signInWithOtp({
@@ -161,12 +599,14 @@ async function sendCode() {
 
     requestedEmail = email;
     el("verification").hidden = false;
-    el("message").textContent =
-      "Vérifie ta boîte e-mail et tes spams.";
+
+    notice("loginNotice",
+      "Vérifie ta boîte e-mail et tes spams.");
+
   } catch (error) {
-    el("message").textContent = error.message;
+    notice("loginNotice",error.message);
   } finally {
-    el("send").disabled = false;
+    el("sendCodeBtn").disabled = false;
   }
 }
 
@@ -174,15 +614,14 @@ async function verifyCode() {
   const token = el("code").value.trim();
 
   if (!requestedEmail || !token) {
-    el("message").textContent =
-      "Entre le code reçu par e-mail.";
-    return;
+    return notice("loginNotice",
+      "Entre le code reçu par e-mail.");
   }
 
-  el("verify").disabled = true;
+  el("verifyBtn").disabled = true;
 
   try {
-    const { error } = await db.auth.verifyOtp({
+    const { data,error } = await db.auth.verifyOtp({
       email: requestedEmail,
       token,
       type: "email"
@@ -190,39 +629,341 @@ async function verifyCode() {
 
     if (error) throw error;
 
-    showHome(true);
+    await startApp(data.user);
+
   } catch (error) {
-    el("message").textContent = error.message;
+    notice("loginNotice",error.message);
   } finally {
-    el("verify").disabled = false;
+    el("verifyBtn").disabled = false;
   }
 }
 
-function showHome(connected) {
-  el("login").hidden = connected;
-  el("home").hidden = !connected;
-  el("message").textContent = "";
+async function startApp(account) {
+  user = account;
+  openPage("app");
+
+  const { data,error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if (error) {
+    notice("sideNotice",error.message);
+    return;
+  }
+
+  profile = data;
+
+  if (!profile) {
+    await openProfile();
+    notice("profileNotice",
+      "Choisis ton pseudo pour commencer.");
+  } else {
+    await loadSidebar();
+  }
 }
 
 async function logout() {
   const { error } = await db.auth.signOut();
 
   if (error) {
-    el("message").textContent = error.message;
-    return;
+    return notice("profileNotice",error.message);
   }
 
+  clearChat();
+  user = null;
+  profile = null;
   requestedEmail = "";
   el("code").value = "";
   el("verification").hidden = true;
-  showHome(false);
+  notice("loginNotice","");
+  openPage("loginPage");
 }
 
-db.auth.getSession().then(({ data }) => {
-  showHome(!!data.session);
-});
-</script>
+async function openProfile() {
+  if (!user) return;
 
-</body>
-  </html>
-  
+  openPage("profilePage");
+  el("username").value = profile?.username || "";
+  el("bio").value = profile?.bio || "";
+  el("status").value = profile?.status || "Invisible";
+
+  showAvatar(el("profileAvatar"),profile?.avatar_url);
+}
+
+function showAvatar(container,url) {
+  container.replaceChildren();
+
+  if (url) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Photo de profil";
+    container.append(img);
+  } else {
+    const icon = document.createElement("i");
+    icon.setAttribute("data-lucide","user-round");
+    container.append(icon);
+    icons();
+  }
+}
+
+async function saveProfile(button) {
+  if (!user) return;
+
+  const username = el("username").value.trim();
+
+  if (!username) {
+    return notice("profileNotice",
+      "Choisis un pseudo.");
+  }
+
+  button.disabled = true;
+
+  try {
+    let avatar_url = profile?.avatar_url || null;
+    const file = el("photoFile").files[0];
+
+    if (file) {
+      const types = {
+        "image/jpeg":"jpg",
+        "image/png":"png",
+        "image/webp":"webp"
+      };
+
+      if (!types[file.type] || file.size > 5242880) {
+        throw new Error(
+          "Choisis une image JPG, PNG ou WebP de moins de 5 Mo."
+        );
+      }
+
+      const path = user.id + "/" +
+        crypto.randomUUID() + "." + types[file.type];
+
+      const { error } = await db.storage
+        .from("avatars")
+        .upload(path,file);
+
+      if (error) throw error;
+
+      avatar_url = db.storage.from("avatars")
+        .getPublicUrl(path).data.publicUrl;
+    }
+
+    const { data,error } = await db.from("profiles")
+      .upsert({
+        id: user.id,
+        username,
+        avatar_url,
+        bio: el("bio").value.trim(),
+        status: el("status").value
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    profile = data;
+    el("photoFile").value = "";
+    notice("profileNotice","");
+    back();
+
+  } catch (error) {
+    notice("profileNotice",error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function clearChat() {
+  chatVersion++;
+  currentChat = null;
+
+  if (channel) {
+    db.removeChannel(channel);
+    channel = null;
+  }
+
+  el("chatHeader").hidden = true;
+  el("messages").hidden = true;
+  el("compose").hidden = true;
+  el("empty").hidden = false;
+  el("messages").replaceChildren();
+  notice("chatNotice","");
+}
+
+function changeTab(tab,button) {
+  currentTab = tab;
+  document.querySelectorAll(".tab").forEach(b =>
+    b.classList.remove("active")
+  );
+  button.classList.add("active");
+  clearChat();
+  loadSidebar();
+}
+
+function makeContact(name,avatar,action) {
+  const button = document.createElement("button");
+  button.className = "contact";
+
+  const picture = document.createElement("div");
+  picture.className = "avatar";
+  showAvatar(picture,avatar);
+
+  const label = document.createElement("span");
+  label.textContent = name;
+
+  button.append(picture,label);
+  button.onclick = action;
+
+  return button;
+}
+
+async function loadSidebar() {
+  if (!user) return;
+
+  const tab = currentTab;
+  const list = el("contacts");
+  list.replaceChildren();
+  notice("sideNotice","");
+
+  el("addButton").hidden = false;
+
+  if (tab === "direct") {
+    el("sidebarTitle").textContent = "Mes amis";
+    el("addButton").textContent = "+ Ajouter un ami";
+    el("empty").textContent =
+      "Sélectionne une conversation.";
+
+    const { data,error } = await db
+      .from("friend_requests")
+      .select("*")
+      .eq("status","accepted")
+      .or("sender_id.eq."+user.id+
+          ",receiver_id.eq."+user.id);
+
+    if (tab !== currentTab) return;
+
+    if (error) {
+      return notice("sideNotice",error.message);
+    }
+
+    const ids = data.map(f =>
+      f.sender_id === user.id ?
+        f.receiver_id : f.sender_id
+    );
+
+    if (!ids.length) {
+      return notice("sideNotice",
+        "Tu n'as pas encore d'amis.");
+    }
+
+    const result = await db.from("profiles")
+      .select("id,username,avatar_url")
+      .in("id",ids);
+
+    if (tab !== currentTab) return;
+
+    if (result.error) {
+      return notice("sideNotice",result.error.message);
+    }
+
+    list.replaceChildren();
+
+    result.data.forEach(p => {
+      list.append(makeContact(
+        p.username,p.avatar_url,
+        () => openChat(p.id,p.username,"direct")
+      ));
+    });
+
+  } else if (tab === "groups") {
+    el("sidebarTitle").textContent = "Mes groupes";
+    el("addButton").textContent = "+ Créer un groupe";
+    el("empty").textContent = "Sélectionne un groupe.";
+
+    const { data,error } = await db.from("groups")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if (tab !== currentTab) return;
+
+    if (error) {
+      return notice("sideNotice",error.message);
+    }
+
+    data.forEach(g => {
+      list.append(makeContact(
+        g.name,g.avatar_url,
+        () => openChat(g.id,g.name,"groups")
+      ));
+    });
+
+  } else {
+    el("addButton").hidden = true;
+
+    el("sidebarTitle").textContent =
+      tab === "calls" ? "Appels" : "Vidéos";
+
+    el("empty").textContent =
+      tab === "calls" ?
+      "Les appels audio et vidéo seront disponibles après leur configuration." :
+      "L'espace vidéos est en préparation.";
+  }
+
+  icons();
+}
+
+function addAction() {
+  if (currentTab === "direct") {
+    openPage("friendsPage");
+    loadRequests();
+  } else if (currentTab === "groups") {
+    openPage("groupPage");
+  }
+}
+
+async function searchFriends() {
+  const search = el("friendSearch").value.trim();
+  const results = el("friendResults");
+  results.replaceChildren();
+
+  if (search.length < 2) {
+    return notice("friendNotice",
+      "Entre au moins deux caractères.");
+  }
+
+  const { data,error } = await db.from("profiles")
+    .select("id,username,avatar_url")
+    .ilike("username","%"+search+"%")
+    .neq("id",user.id)
+    .limit(20);
+
+  if (error) {
+    return notice("friendNotice",error.message);
+  }
+
+  notice("friendNotice",
+    data.length ? "" : "Aucun utilisateur trouvé.");
+
+  data.forEach(p => {
+    results.append(makeContact(
+      p.username+" — Ajouter",
+      p.avatar_url,
+      () => requestFriend(p.id)
+    ));
+  });
+}
+
+async function requestFriend(id) {
+  const { error } = await db.from("friend_requests")
+    .insert({
+      sender_id:user.id,
+      receiver_id:id,
+      status:"pending"
+    });
+
+  notice("friendNotice",error ?
+    (error.code === "23505" ?
+      "Une demande ou une amitié existe déjà." :
+      error.message) :
